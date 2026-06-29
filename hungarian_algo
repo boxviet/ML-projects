@@ -1,0 +1,36 @@
+# ...existing code...
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.optimize import linear_sum_assignment
+from scipy.spatial.distance import cdist
+
+
+def hungarian_algorithm(a,b):
+    """
+    Parameters
+    a : the first set of points
+    b : the second set of points
+    
+    Returns
+    distances.mean()
+    The mean of the distances from each corresponding point.
+    """
+    # convert to arrays
+    a_arr = np.asarray(a)
+    b_arr = np.asarray(b)
+
+    # cost matrix: pairwise Euclidean distances
+    cost = cdist(a_arr, b_arr, metric="euclidean")
+
+    # Hungarian algorithm (minimum total matching cost)
+    row_ind, col_ind = linear_sum_assignment(cost)
+
+    # build b_order so that b_order[i] is the match for a[i]
+    n = a_arr.shape[0]
+    b_order_arr = np.empty_like(a_arr)
+    b_order_arr[row_ind] = b_arr[col_ind]
+    b_order = b_order_arr.tolist()
+
+    # distances and mean
+    distances = np.linalg.norm(a_arr - b_order_arr, axis=1)
+    return distances.mean()
